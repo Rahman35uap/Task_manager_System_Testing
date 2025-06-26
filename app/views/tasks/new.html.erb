@@ -1,11 +1,5 @@
-<% content_for :title, "New task" %>
+<h1 class="mb-4">New Task</h1>
 
-<h1>New task</h1>
+<%= render 'form', task: @task %>
 
-<%= render "form", task: @task %>
-
-<br>
-
-<div>
-  <%= link_to "Back to tasks", tasks_path %>
-</div>
+<%= link_to 'Back to Task List', tasks_path, class: "btn btn-secondary mt-3" %>
