@@ -25,7 +25,13 @@
         </td>
         <td><%= link_to 'Show', task, class: "btn btn-sm btn-info" %></td>
         <td><%= link_to 'Edit', edit_task_path(task), class: "btn btn-sm btn-warning" %></td>
-        <td><%= link_to 'Delete', task_path(task), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-sm btn-danger" %></td>
+        <td>
+          <%= button_to 'Delete', task_path(task),
+                method: :delete,
+                form: { data: { turbo_confirm: "Are you sure?" }, style: "display:inline" },
+                class: "btn btn-sm btn-danger" %>
+        </td>
+
       </tr>
     <% end %>
   </tbody>
