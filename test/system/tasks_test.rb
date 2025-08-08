@@ -7,39 +7,50 @@ class TasksTest < ApplicationSystemTestCase
 
   test "visiting the index" do
     visit tasks_url
-    assert_selector "h1", text: "Tasks"
+    assert_selector "h1", text: "Task List"
   end
 
   test "should create task" do
     visit tasks_url
-    click_on "New task"
+    click_on "New Task"
 
-    check "Completed" if @task.completed
-    fill_in "Description", with: @task.description
-    fill_in "Title", with: @task.title
+    fill_in "Title", with: "Test Task Title"
+    fill_in "Description", with: "Test task description"
+    check "Completed"
+
     click_on "Create Task"
-
     assert_text "Task was successfully created"
     click_on "Back"
   end
 
   test "should update Task" do
     visit task_url(@task)
-    click_on "Edit this task", match: :first
+    click_on "Edit", match: :first
 
-    check "Completed" if @task.completed
-    fill_in "Description", with: @task.description
-    fill_in "Title", with: @task.title
+    fill_in "Title", with: "Updated Task Title"
+    fill_in "Description", with: "Updated Description"
+    check "Completed"
+
     click_on "Update Task"
-
     assert_text "Task was successfully updated"
     click_on "Back"
   end
 
   test "should destroy Task" do
     visit task_url(@task)
-    click_on "Destroy this task", match: :first
-
+    
+    # Rails 8 + Turbo: Override browser confirmation for testing
+    page.execute_script("window.confirm = function() { return true; }")
+    
+    # Click the destroy button (confirmation will be auto-accepted)
+    click_on "Destroy this task"
+    
+    # Wait for the redirect to complete
+    sleep 0.5
+    
+    # Verify redirection to tasks index
+    assert_current_path tasks_path
+    # Verify success message  
     assert_text "Task was successfully destroyed"
   end
 end
