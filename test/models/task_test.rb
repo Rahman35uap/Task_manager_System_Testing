@@ -1,3 +1,5 @@
+# This file is part of the Rails application Unit testing 
+# where data validation is being done by minitest tool.
 require "test_helper"
 
 class TaskTest < ActiveSupport::TestCase

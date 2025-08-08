@@ -1,3 +1,5 @@
+# This file is part of the Rails application System testing
+# by user in automated system tests by capybara and selenium-webdriver.
 require "application_system_test_case"
 
 class TasksTest < ApplicationSystemTestCase

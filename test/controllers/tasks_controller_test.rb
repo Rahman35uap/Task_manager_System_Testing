@@ -1,3 +1,5 @@
+# This file is part of the Rails application Functionality testing(Partial Integration testing)
+# where HTTP Response and other CRUD functionality checking is being done by capybara.
 require "test_helper"
 
 class TasksControllerTest < ActionDispatch::IntegrationTest
