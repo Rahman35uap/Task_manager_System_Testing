@@ -1,7 +1,21 @@
-<%= form_with(model: task, local: true, class: "needs-validation") do |form| %>
+<%= form_with(model: task, local: true, class: "needs-validation", multipart: true) do |form| %>
+  <% if task.errors.any? %>
+    <div class="alert alert-danger">
+      <h5>⚠️ Please fix the following errors:</h5>
+      <ul>
+        <% task.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <div class="mb-3">
     <%= form.label :title, class: "form-label" %>
-    <%= form.text_field :title, class: "form-control", required: true %>
+    <%= form.text_field :title, class: "form-control #{'is-invalid' if task.errors[:title].any?}", required: true %>
+    <% if task.errors[:title].any? %>
+      <div class="invalid-feedback"><%= task.errors[:title].first %></div>
+    <% end %>
   </div>
 
   <div class="mb-3">
@@ -13,6 +27,46 @@
     <%= form.check_box :completed, class: "form-check-input" %>
     <%= form.label :completed, class: "form-check-label" %>
   </div>
+
+  <div class="mb-3">
+    <%= form.label :files, "Attach Files", class: "form-label" %>
+    <%= form.file_field :files, multiple: true, class: "form-control #{'is-invalid' if task.errors[:files].any?}",
+        accept: ".png,.jpg,.jpeg,.webp,.pdf,.txt,.zip" %>
+    <div class="form-text">Allowed: PNG/JPEG/WEBP/PDF/TXT/ZIP (max 25MB each)</div>
+    <% if task.errors[:files].any? %>
+      <div class="invalid-feedback"><%= task.errors[:files].first %></div>
+    <% end %>
+  </div>
+
+  <% if task.persisted? && task.files.attached? %>
+    <div class="mb-3">
+      <label class="form-label">Current Attachments</label>
+      <div class="row">
+        <% task.files.each do |f| %>
+          <div class="col-md-4 mb-2">
+            <div class="card h-100">
+              <% if f.content_type.start_with?('image/') %>
+                <%= image_tag url_for(f), class: "card-img-top", style: "max-height: 150px; object-fit: contain;" %>
+              <% else %>
+                <div class="card-img-top text-center p-3 bg-light">
+                  <i class="fas fa-file fa-2x text-muted"></i>
+                </div>
+              <% end %>
+              <div class="card-body p-2">
+                <h6 class="card-title"><%= f.filename.to_s %></h6>
+                <p class="card-text text-muted"><%= number_to_human_size(f.byte_size) %></p>
+                <%= link_to "Download", url_for(f), class: "btn btn-sm btn-outline-primary w-100", target: "_blank" %>
+                <%= button_to "Remove", purge_attachment_task_path(task, attachment_id: f.id),
+                    method: :delete,
+                    class: "btn btn-sm btn-outline-danger w-100 mt-1",
+                    onclick: "return confirm('Are you sure you want to remove \"#{f.filename}\"?')" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 
   <%= form.submit class: "btn btn-success" %>
 <% end %>

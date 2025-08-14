@@ -1,5 +1,5 @@
 class TasksController < ApplicationController
-  before_action :set_task, only: %i[ show edit update destroy ]
+  before_action :set_task, only: %i[ show edit update destroy purge_attachment ]
 
   # GET /tasks or /tasks.json
   def index
@@ -57,6 +57,14 @@ class TasksController < ApplicationController
     end
   end
 
+  # DELETE /tasks/:id/attachments/:attachment_id
+  # (Optional — single file remove)
+  def purge_attachment
+    attachment = @task.files.find(params[:attachment_id])
+    attachment.purge
+    redirect_to @task, notice: "Attachment removed."
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_task
@@ -65,6 +73,7 @@ class TasksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def task_params
-      params.require(:task).permit(:title, :description, :completed)
+      # files: [] => multiple file upload
+      params.require(:task).permit(:title, :description, :completed, files: [])
     end
 end
