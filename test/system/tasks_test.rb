@@ -55,4 +55,24 @@ class TasksTest < ApplicationSystemTestCase
     # Verify success message  
     assert_text "Task was successfully destroyed"
   end
+  test "should upload and remove file" do
+    visit new_task_path
+
+    fill_in "Title", with: "File Upload Task"
+    attach_file "Attach Files", Rails.root.join("test/fixtures/files/sample.txt")
+    click_on "Create Task"
+
+    assert_text "Task was successfully created"
+    assert_text "sample.txt"
+
+    click_on "Edit"
+
+    page.accept_confirm do
+      click_on "Remove", match: :first
+    end
+
+    assert_no_text "sample.txt"
+  end
+
+
 end

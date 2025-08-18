@@ -53,4 +53,22 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to tasks_url
   end
+  test "should purge a specific attachment" do
+    file = fixture_file_upload("sample.txt", "text/plain")
+    @task.files.attach(file)
+    @task.save!
+
+    assert @task.files.attached?, "File should be attached before purge"
+
+    attachment = @task.files.first
+
+    assert_difference("@task.files.count", -1) do
+      delete purge_attachment_task_path(@task, attachment.id)
+    end
+
+    @task.reload
+    assert_not @task.files.attached?, "File should be purged"
+  end
+
+
 end

@@ -58,4 +58,21 @@ class TaskTest < ActiveSupport::TestCase
     assert_equal "New Description", task.description
     assert task.completed
   end
+  test "should reject unsupported file type" do
+    task = Task.new(title: "File Test", completed: false)
+    file = fixture_file_upload("files/invalid.exe", "application/x-msdownload")
+    task.files.attach(file)
+    assert_not task.valid?
+    assert_match /unsupported content type/, task.errors[:files].first
+  end
+
+  test "should reject oversized file" do
+    task = Task.new(title: "Big File Test", completed: false)
+    big_file = fixture_file_upload("files/big_dummy.txt", "text/plain")
+    task.files.attach(big_file)
+    task.files.first.define_singleton_method(:byte_size) { 30.megabytes } # simulate size
+    assert_not task.valid?
+    assert_match /too large/, task.errors[:files].first
+  end
+
 end
